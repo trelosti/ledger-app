@@ -79,7 +79,7 @@ Integration tests are in `backend/tests/Ledger.IntegrationTests`, domain tests i
 | NFR-02 | Single-row lock, indexed lookups | `LoadTests` |
 | NFR-03 | `CreateSuspenseRequest`, `LedgerExceptionHandler` | `CreateSuspenseTests`, `ResilienceTests` |
 | NFR-04 | `LedgerOperationRunner`; view with `docker compose logs api` | `DiagnosticsTests` |
-| FR-01 to FR-05 | `frontend/components`, `frontend/lib` | `ledger.spec.ts`, `money.test.ts` |
+| FR-01 to FR-05 | `frontend/components`, `frontend/lib` | `ledger.spec.ts`, `money.test.ts`, `reference.test.ts` |
 
 ## Known limitations
 

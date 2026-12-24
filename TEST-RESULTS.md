@@ -1,6 +1,6 @@
 # Test results
 
-Run on 24 December 2026 against commit `2edd219`. **All 115 automated tests passed.**
+Run on 24 December 2026 against commit `14cbdf9`. **All 135 automated tests passed.**
 
 Environment: Docker 29.1.3 on Windows 11, 16 CPUs and 16 GB of memory available to Docker.
 
@@ -14,9 +14,9 @@ docker compose -f compose.test.yaml up --build -d tests
 | --- | --- | ---: | ---: |
 | Domain | Balance rules, status changes, amounts and references | 30 | 0 |
 | API | HTTP API with a real PostgreSQL database | 55 | 0 |
-| Frontend | Reading and displaying euro amounts | 23 | 0 |
-| Browser | Complete user scenarios in Chromium | 7 | 0 |
-| **Total** | | **115** | **0** |
+| Frontend | Euro amounts and reference validation | 40 | 0 |
+| Browser | Complete user scenarios in Chromium | 10 | 0 |
+| **Total** | | **135** | **0** |
 
 ### API tests in detail
 
@@ -39,6 +39,9 @@ docker compose -f compose.test.yaml up --build -d tests
 5. See a clear error for a malformed amount.
 6. See the real status when another client acted first.
 7. Never see outdated balances when the ledger is unreachable.
+8. See an invalid reference explained next to its field, with nothing sent.
+9. See server rejections next to the field they concern.
+10. See a confirmation for each operation, and a notice when it is a repeat.
 
 ## Additional manual checks
 
@@ -53,7 +56,7 @@ These used temporary scripts that are not part of the repository.
 | Database stopped | `503` after about 10 seconds; normal work resumed when it returned |
 | Row lock removed on purpose | Two concurrency tests failed, so they do detect this fault |
 
-The last three were run during development on earlier commits.
+The contract, load and crash checks ran on commit `2edd219`; the last three ran earlier in development. Only the web interface has changed since `2edd219`.
 
 ## Limits of these results
 
