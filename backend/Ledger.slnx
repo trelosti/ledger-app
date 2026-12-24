@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/Ledger.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Ledger/" />
+  <Folder Name="/src/Modules/Ledger/Api/">
+    <Project Path="src/Modules/Ledger/Api/Ledger.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ledger/Application/">
+    <Project Path="src/Modules/Ledger/Application/Ledger.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ledger/Domain/">
+    <Project Path="src/Modules/Ledger/Domain/Ledger.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ledger/Infrastructure/">
+    <Project Path="src/Modules/Ledger/Infrastructure/Ledger.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ledger.IntegrationTests/Ledger.IntegrationTests.csproj" />
+    <Project Path="tests/Ledger.UnitTests/Ledger.UnitTests.csproj" />
+  </Folder>
+</Solution>
