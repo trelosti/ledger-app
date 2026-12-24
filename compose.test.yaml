@@ -69,3 +69,14 @@ services:
     depends_on:
       web:
         condition: service_healthy
+
+  tests:
+    image: postgres:17-alpine
+    entrypoint: ["echo", "All test suites passed. Reports are in test-results/."]
+    depends_on:
+      backend-tests:
+        condition: service_completed_successfully
+      frontend-tests:
+        condition: service_completed_successfully
+      browser-tests:
+        condition: service_completed_successfully

@@ -29,14 +29,19 @@ docker compose up --build -d
 The tests use a separate Compose project with a temporary database and never touch the ledger above.
 
 ```sh
-docker compose -f compose.test.yaml build
-docker compose -f compose.test.yaml run --rm backend-tests
-docker compose -f compose.test.yaml run --rm frontend-tests
-docker compose -f compose.test.yaml run --rm browser-tests
+docker compose -f compose.test.yaml up --build -d tests
+```
+
+The command builds everything, runs the backend, frontend and browser tests, and waits for them. Exit code 0 means every suite passed; otherwise it names the failed suite. The first run downloads the Playwright image, which is large.
+
+Reports are written to `test-results/`: TRX in `backend/`, JUnit XML in `frontend.xml` and `browser.xml`. To see the output or clean up:
+
+```sh
+docker compose -f compose.test.yaml logs backend-tests frontend-tests browser-tests
 docker compose -f compose.test.yaml down -v
 ```
 
-Reports are written to `test-results/`: TRX in `backend/`, JUnit XML in `frontend.xml` and `browser.xml`. The first build downloads the Playwright image, which is large.
+To run a single suite, name it instead, for example `docker compose -f compose.test.yaml run --rm --build backend-tests`.
 
 ## Design
 
