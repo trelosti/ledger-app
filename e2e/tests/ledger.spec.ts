@@ -108,3 +108,62 @@ test("never presents stale balances when the ledger is unreachable", async ({ pa
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByLabel("Booked balance")).toContainText("€");
 });
+
+test("explains an invalid reference next to its field without sending it", async ({ page }) => {
+  let sent = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST") sent++;
+  });
+  await page.goto("/");
+
+  await createSuspense(page, "", "1");
+  await expect(page.getByLabel("Reference")).toHaveAccessibleDescription("Enter a reference.");
+  await expect(page.getByLabel("Reference")).toBeFocused();
+
+  await createSuspense(page, "TX 1", "1.234");
+  await expect(page.getByLabel("Reference")).toHaveAccessibleDescription(/^Use only/);
+  await expect(page.getByLabel("Amount")).toHaveAccessibleDescription(/^Enter an amount in euros/);
+
+  await page.getByLabel("Reference").fill(newReference());
+  await expect(page.getByLabel("Reference")).toHaveAccessibleDescription("");
+  expect(sent).toBe(0);
+});
+
+test("shows server rejections next to the field they concern", async ({ page }) => {
+  const reference = newReference();
+  await page.goto("/");
+  await createSuspense(page, reference, "1");
+  await expect(rowOf(page, reference)).toBeVisible();
+
+  await createSuspense(page, reference, "2");
+  await expect(page.getByLabel("Reference")).toHaveAccessibleDescription(
+    "The reference is already used with a different amount.",
+  );
+
+  await createSuspense(page, newReference(), "1000000");
+  await expect(page.getByLabel("Amount")).toHaveAccessibleDescription("The amount exceeds the available balance.");
+  await expect(page.getByLabel("Reference")).toHaveAccessibleDescription("");
+});
+
+test("confirms each successful operation and recognises a repeated one", async ({ page }) => {
+  const reference = newReference();
+  const message = page.getByRole("status");
+  await page.goto("/");
+
+  await createSuspense(page, reference, "1");
+  await expect(message).toHaveText("Funds reserved.");
+
+  await createSuspense(page, reference, "1");
+  await expect(message).toHaveText("This transaction already exists. Nothing was changed.");
+
+  await rowOf(page, reference).getByRole("button", { name: "Unwind" }).click();
+  await expect(message).toHaveText("Reserved funds were released.");
+
+  const second = newReference();
+  await createSuspense(page, second, "1");
+  await rowOf(page, second).getByRole("button", { name: "Commit" }).click();
+  await expect(message).toHaveText("Reserved funds were spent.");
+
+  await createSuspense(page, "", "1");
+  await expect(message).toHaveText("");
+});
