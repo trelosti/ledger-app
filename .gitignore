@@ -1,0 +1,12 @@
+bin/
+obj/
+node_modules/
+.next/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+.vs/
+.vscode/
+.idea/
+.env*.local
