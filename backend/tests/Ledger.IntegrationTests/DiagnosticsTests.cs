@@ -28,6 +28,21 @@ public class DiagnosticsTests : LedgerFixture
         AssertLogged("commit rejected", "InvalidRequest");
     }
 
+    [Fact]
+    public async Task Invalid_requests_are_logged_with_the_submitted_reference()
+    {
+        await CreateAsync("TX-ZERO", 0);
+        await CreateAsync("TX/SLASH", 100);
+        await CommitAsync("TX%20SPACE");
+        await UnwindAsync(new string('z', 5_000));
+
+        AssertLogged("create rejected", "TX-ZERO", "InvalidRequest");
+        AssertLogged("create rejected", "TX/SLASH", "InvalidRequest");
+        AssertLogged("commit rejected", "TX SPACE", "InvalidRequest");
+        AssertLogged("unwind rejected", new string('z', 100), "InvalidRequest");
+        Assert.DoesNotContain(Logs, entry => entry.Contains(new string('z', 101)));
+    }
+
     private void AssertLogged(params string[] fragments) =>
         Assert.Contains(Logs, entry => fragments.All(entry.Contains));
 }

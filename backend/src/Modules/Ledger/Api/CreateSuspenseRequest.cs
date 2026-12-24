@@ -8,11 +8,11 @@ internal sealed record CreateSuspenseRequest(TransactionReference Reference, Mon
 {
     private static readonly JsonDocumentOptions StrictJson = new() { AllowDuplicateProperties = false };
 
-    public static async Task<(CreateSuspenseRequest? Request, string? Error)> ReadAsync(HttpRequest httpRequest)
+    public static async Task<(CreateSuspenseRequest? Request, InvalidRequest? Error)> ReadAsync(HttpRequest httpRequest)
     {
         if (!httpRequest.HasJsonContentType())
         {
-            return (null, "The content type must be application/json.");
+            return (null, new InvalidRequest("The content type must be application/json."));
         }
 
         try
@@ -23,20 +23,22 @@ internal sealed record CreateSuspenseRequest(TransactionReference Reference, Mon
         }
         catch (Exception exception) when (exception is JsonException or BadHttpRequestException)
         {
-            return (null, "The request body must be a valid JSON object.");
+            return (null, new InvalidRequest("The request body must be a valid JSON object."));
         }
     }
 
-    private static (CreateSuspenseRequest? Request, string? Error) Parse(JsonElement body)
+    private static (CreateSuspenseRequest? Request, InvalidRequest? Error) Parse(JsonElement body)
     {
         if (body.ValueKind != JsonValueKind.Object)
         {
-            return (null, "The request body must be a valid JSON object.");
+            return (null, new InvalidRequest("The request body must be a valid JSON object."));
         }
 
-        if (!TryReadReference(body, out var reference))
+        var submittedReference = ReadString(body, "reference");
+
+        if (!TransactionReference.TryCreate(submittedReference, out var reference))
         {
-            return (null, ReferenceRequirement);
+            return (null, new InvalidRequest(ReferenceRequirement, submittedReference));
         }
 
         if (!body.TryGetProperty("amountMinor", out var amount)
@@ -44,31 +46,29 @@ internal sealed record CreateSuspenseRequest(TransactionReference Reference, Mon
             || !amount.TryGetInt64(out var minor)
             || minor <= 0)
         {
-            return (null, "amountMinor must be a positive whole number of cents.");
+            return (null, new InvalidRequest("amountMinor must be a positive whole number of cents.", submittedReference));
         }
 
-        return (new CreateSuspenseRequest(reference!, Money.FromMinor(minor)), null);
+        return (new CreateSuspenseRequest(reference, Money.FromMinor(minor)), null);
     }
 
     public static readonly string ReferenceRequirement =
         $"The reference must contain 1 to {TransactionReference.MaxLength} letters, digits, dots, hyphens, underscores or tildes.";
 
-    private static bool TryReadReference(JsonElement body, out TransactionReference? reference)
+    private static string? ReadString(JsonElement body, string property)
     {
-        reference = null;
-
-        if (!body.TryGetProperty("reference", out var element) || element.ValueKind != JsonValueKind.String)
+        if (!body.TryGetProperty(property, out var element) || element.ValueKind != JsonValueKind.String)
         {
-            return false;
+            return null;
         }
 
         try
         {
-            return TransactionReference.TryCreate(element.GetString(), out reference);
+            return element.GetString();
         }
         catch (InvalidOperationException)
         {
-            return false;
+            return null;
         }
     }
 }

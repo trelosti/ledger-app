@@ -38,8 +38,7 @@ public static partial class LedgerEndpoints
 
         if (request is null)
         {
-            LogInvalidRequest(logger, "create", error!);
-            return Problems.InvalidRequest(error!);
+            return Reject(logger, "create", error!);
         }
 
         var result = await handler.HandleAsync(request.Reference, request.Amount, cancellationToken);
@@ -62,8 +61,7 @@ public static partial class LedgerEndpoints
     {
         if (!TransactionReference.TryCreate(rawReference, out var reference))
         {
-            LogInvalidRequest(logger, operation, CreateSuspenseRequest.ReferenceRequirement);
-            return Problems.InvalidRequest(CreateSuspenseRequest.ReferenceRequirement);
+            return Reject(logger, operation, new InvalidRequest(CreateSuspenseRequest.ReferenceRequirement, rawReference));
         }
 
         var result = await handle(reference, cancellationToken);
@@ -73,6 +71,12 @@ public static partial class LedgerEndpoints
             : Results.Ok(TransactionResponse.From(result.Value.Suspense));
     }
 
-    [LoggerMessage(LogLevel.Warning, "Ledger operation {Operation} rejected: reason InvalidRequest, {Detail}")]
-    private static partial void LogInvalidRequest(ILogger logger, string operation, string detail);
+    private static IResult Reject(ILogger logger, string operation, InvalidRequest request)
+    {
+        LogInvalidRequest(logger, operation, request.LoggableReference, request.Detail);
+        return Problems.InvalidRequest(request.Detail);
+    }
+
+    [LoggerMessage(LogLevel.Warning, "Ledger operation {Operation} rejected: reference {Reference}, reason InvalidRequest, {Detail}")]
+    private static partial void LogInvalidRequest(ILogger logger, string operation, string? reference, string detail);
 }
