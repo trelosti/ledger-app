@@ -41,6 +41,8 @@ docker compose -f compose.test.yaml logs backend-tests frontend-tests browser-te
 docker compose -f compose.test.yaml down -v
 ```
 
+The latest results are summarised in [TEST-RESULTS.md](TEST-RESULTS.md).
+
 To run a single suite, name it instead, for example `docker compose -f compose.test.yaml run --rm --build backend-tests`.
 
 ## Design
